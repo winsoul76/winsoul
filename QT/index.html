@@ -268,7 +268,8 @@ function parseVersesFromPage(text) {
     const num = +m[1];
     const txt = m[2].trim();
     // 헤더행(책명·번역본 등 짧음) 및 구분자(---) 제외
-    if (num > 0 && txt.length >= 5 && !/^-+$/.test(txt)) verses.push({ num, text: txt });
+    // 책명 헤더행(예: | 7 | 고린도전서 |)은 공백 없는 한 단어라 제외 (절 본문은 항상 공백 포함)
+    if (num > 0 && txt.length >= 5 && !/^-+$/.test(txt) && /\s/.test(txt)) verses.push({ num, text: txt });
   }
   return verses;
 }
@@ -385,6 +386,8 @@ function makeNavBar(parts) {
 }
 
 function renderApp(parts, ref, verses, weekly) {
+  // 책명만 있는 잘못된 행(예: "7 고린도전서")은 캐시·JSON에 남아 있어도 표시하지 않음
+  verses = verses.filter(v => { const m = String(v).match(/^(\d+)\s+([\s\S]*)$/); return !(m && ref && m[2].trim() === ref.book); });
   window._currentRef = ref;
   document.getElementById('loading').style.display = 'none';
   const app = document.getElementById('app');
