@@ -58,8 +58,15 @@ async function fetchBible(book, chap) {
   if (!r.ok) throw new Error('성경 본문 오류 (' + r.status + ')');
   return r.text();
 }
+function decodeEntities(s) {
+  return s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+}
 
 function parseRef(text) {
+  // 원본 HTML의 제목 링크를 아래 정규식이 읽는 [책 N장 a - b] 형태로 맞춤
+  const h = text.match(/<div class="qt_title">[\s\S]*?<a [^>]*>([^<]+)<\/a>/);
+  if (h) text = '[' + decodeEntities(h[1]).trim() + ']';
   // quiettime.php 형식: [잠언 4장 1 - 27] 또는 [느헤미야 13장 4절 - 14장 2절]
   const m1 = text.match(/\[([가-힣]+)\s+(\d+)장\s+(\d+)(?:절)?\s*[-–~]\s*(?:(\d+)장\s*)?(\d+)/);
   if (m1) {
@@ -79,12 +86,21 @@ function parseRef(text) {
 // quiettime.php 응답의 마크다운 테이블에서 절 목록 추출
 function parseVersesFromPage(text) {
   const verses = [];
+  // 원본 HTML: <tr id="v20"><td>20</td><td class="text-justify">본문</td></tr>
+  const reH = /<tr id="v\d+">\s*<td[^>]*>\s*(\d+)\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/g;
+  let h;
+  while ((h = reH.exec(text)) !== null) {
+    const t = decodeEntities(h[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    if (+h[1] > 0 && t) verses.push({ num: +h[1], text: t });
+  }
+  if (verses.length) return verses;
+  // 마크다운 표(r.jina.ai 변환본) 폴백
   const re = /^\|\s*(\d+)\s*\|\s*([^|]+)\|/gm;
   let m;
   while ((m = re.exec(text)) !== null) {
     const num = +m[1];
     const txt = m[2].trim();
-    if (num > 0 && txt.length >= 5 && !/^-+$/.test(txt)) verses.push({ num, text: txt });
+    if (num > 0 && txt.length >= 5 && !/^-+$/.test(txt) && /\s/.test(txt)) verses.push({ num, text: txt });
   }
   return verses;
 }
