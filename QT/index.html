@@ -350,9 +350,20 @@ function fixJosa(t) {
   return t;
 }
 
-function makeChatGPTLink(refRaw) {
+function makeClaudeLink(refRaw) {
   const q = refRaw + ' 성경 본문에 대해 아래 3가지를 존댓말로, 반드시 1. 2. 3. 형식으로 번호를 매겨 답변해 주세요.\n1. 역사적·문화적 배경\n2. 본문에 등장하는 생소하거나 어려운 단어·인물·지명의 의미\n3. 본문 내용 요약\n각 항목은 2~3문장으로 작성해 주세요.';
-  return 'https://chatgpt.com/?q=' + encodeURIComponent(q);
+  return 'https://claude.ai/new?q=' + encodeURIComponent(q);
+}
+
+// 미리 작성해 둔 설명(data/notes.json)이 있으면 링크 대신 바로 표시
+async function fillNotes(key) {
+  try {
+    const n = (await (await fetch('./data/notes.json', { cache: 'no-store' })).json())[key];
+    const card = document.getElementById('aiCard');
+    if (!n || !card || card.dataset.ref !== key) return;
+    card.querySelector('.prose').innerHTML = '<b>1. 역사적·문화적 배경</b><br>' + n.b + '<br><br><b>2. 어려운 단어·인물·지명</b><br>· ' + n.w.join('<br>· ') + '<br><br><b>3. 본문 요약</b><br>' + n.s + '<br><br><small>Claude가 작성한 참고용 설명입니다.</small>';
+    card.querySelector('.ai-link').remove();
+  } catch (e) { /* 링크 유지 */ }
 }
 
 function setLoadingText(msg) {
@@ -416,10 +427,11 @@ function renderApp(parts, ref, verses, weekly) {
         (weekly.ref ? '<div class="weekly-ref">' + weekly.ref + '</div>' : '') +
       '</div>'
     : '') +
-    '<div class="card"><div class="section-label">역사적 배경 · 어려운 단어 · 본문 요약</div>' +
-      '<div class="prose">ChatGPT에서 오늘 본문의 역사적 배경, 어려운 단어·인물·지명 설명, 요약을 확인하세요.</div>' +
-      '<a class="ai-link" href="' + makeChatGPTLink(ref.raw) + '" target="_blank">ChatGPT에서 보기 →</a>' +
+    '<div class="card" id="aiCard" data-ref="' + ref.raw + '"><div class="section-label">역사적 배경 · 어려운 단어 · 본문 요약</div>' +
+      '<div class="prose">Claude에서 오늘 본문의 역사적 배경, 어려운 단어·인물·지명 설명, 요약을 확인하세요.</div>' +
+      '<a class="ai-link" href="' + makeClaudeLink(ref.raw) + '" target="_blank">Claude에서 보기 →</a>' +
     '</div>';
+  setTimeout(() => fillNotes(ref.raw), 0);
 }
 
 async function loadDate(parts) {
