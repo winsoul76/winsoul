@@ -362,7 +362,12 @@ async function fillNotes(key) {
     const card = document.getElementById('aiCard');
     if (!n || !card || card.dataset.ref !== key) return;
     card.querySelector('.prose').innerHTML = '<b>1. 역사적·문화적 배경</b><br>' + n.b + '<br><br><b>2. 어려운 단어·인물·지명</b><br>· ' + n.w.join('<br>· ') + '<br><br><b>3. 본문 요약</b><br>' + n.s + '<br><br><small>Claude가 작성한 참고용 설명입니다.</small>';
-    card.querySelector('.ai-link').remove();
+    const link = card.querySelector('.ai-link');
+    const q = key + ' 본문에 대해 추가 질문이 있습니다.\n본문 요약: ' + n.s + '\n질문: ';
+    link.href = 'https://claude.ai/new?q=' + encodeURIComponent(q);
+    link.textContent = 'Claude에게 추가 질문하기 →';
+    // 앱에서 질문 칸이 비어 있을 때를 대비해 같은 내용을 클립보드에도 복사
+    link.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(q).catch(() => {}); };
   } catch (e) { /* 링크 유지 */ }
 }
 
