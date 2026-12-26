@@ -368,6 +368,11 @@ async function fillNotes(key) {
     link.textContent = 'Claude에게 추가 질문하기 →';
     // 앱에서 질문 칸이 비어 있을 때를 대비해 같은 내용을 클립보드에도 복사
     link.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(q).catch(() => {}); };
+    // Android: Claude 앱을 직접 지정해 열고, 앱이 없으면 웹 주소로 이동
+    if (/Android/i.test(navigator.userAgent)) {
+      link.href = 'intent://claude.ai/new?q=' + encodeURIComponent(q) + '#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url=' + encodeURIComponent(link.href) + ';end';
+      link.removeAttribute('target');
+    }
   } catch (e) { /* 링크 유지 */ }
 }
 
