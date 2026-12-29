@@ -194,7 +194,7 @@ function shareChecked() {
       .map(el => el.dataset.text + ' (' + el.dataset.num + '절)')
       .join('\n');
     copyToClipboard(
-      dateTitle + ' 묵상 나눔' + (refTitle ? ' (' + refTitle + ')' : '') + '\n' +
+      dateTitle + ' 묵상 나눔' + (refTitle ? ' (' + refTitle + ')' : '') + '\n\n' +
       verseLines + '\n\n'
     );
   }
