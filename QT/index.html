@@ -179,10 +179,10 @@ function shareChecked() {
   function shareShort() {
     const parts = _viewParts;
     const dateTitle = (parts ? parts.month + '월 ' + parts.day + '일' : '');
-    const tail = '2. 깨달음과 결단\n(성품) \n(행동) \n';
+    // 소제목 없이 제목과 체크한 말씀만 복사
 
     if (parts && parts.dow === 0) {
-      copyToClipboard(dateTitle + ' 주일 말씀 나눔\n\n1. 붙잡은 말씀\n\n\n' + tail);
+      copyToClipboard('1) \n\n2) \n\n3) \n');
       return;
     }
 
@@ -195,7 +195,7 @@ function shareChecked() {
       .join('\n');
     copyToClipboard(
       dateTitle + ' 묵상 나눔' + (refTitle ? ' (' + refTitle + ')' : '') + '\n' +
-      '1. 붙잡은 말씀\n' + verseLines + '\n\n' + tail
+      verseLines + '\n\n'
     );
   }
 
