@@ -74,6 +74,7 @@
 <body>
 <div class="fab-group">
   <button id="shareBtn" aria-label="묵상 나눔 복사">↗</button>
+  <button id="syBtn" aria-label="SY 2단계 나눔 복사" style="background:#6e4c1e" onclick="shareShort()">SY</button>
   <button id="fontUp" aria-label="글자 크게">A+</button>
   <button id="fontDown" aria-label="글자 작게">A-</button>
   <button id="toTop" aria-label="맨 위로">↑</button>
@@ -173,6 +174,30 @@ function shareChecked() {
     '6. 올려드리는 기도\n'
   );
 }
+
+  // SY 버튼: 붙잡은 말씀, 깨달음과 결단 2단계
+  function shareShort() {
+    const parts = _viewParts;
+    const dateTitle = (parts ? parts.month + '월 ' + parts.day + '일' : '');
+    const tail = '2. 깨달음과 결단\n(성품) \n(행동) \n';
+
+    if (parts && parts.dow === 0) {
+      copyToClipboard(dateTitle + ' 주일 말씀 나눔\n\n1. 붙잡은 말씀\n\n\n' + tail);
+      return;
+    }
+
+    const checked = [...document.querySelectorAll('.v-check:checked')];
+    if (!checked.length) { showToast('나눌 구절을 선택해주세요'); return; }
+    const refTitle = (window._currentRef && window._currentRef.raw) || '';
+    const verseLines = checked
+      .sort((a, b) => +a.dataset.num - +b.dataset.num)
+      .map(el => el.dataset.text + ' (' + el.dataset.num + '절)')
+      .join('\n');
+    copyToClipboard(
+      dateTitle + ' 묵상 나눔' + (refTitle ? ' (' + refTitle + ')' : '') + '\n' +
+      '1. 붙잡은 말씀\n' + verseLines + '\n\n' + tail
+    );
+  }
 
 function escapeAttr(s) {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
