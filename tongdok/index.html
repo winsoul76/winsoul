@@ -161,7 +161,7 @@ for(const x of out){const iso=str(x.d);if(iso.slice(0,7)!==month)continue;const 
 function openCal(){month="";$("dlg").showModal();renderCal();const n=$("dlist").querySelector(".now");$("dlist").scrollTop=n?n.offsetTop-$("dlist").offsetTop-60:0}
 const CODE="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 function link(b,c,text){const a=document.createElement("a");a.className="read";a.href="https://bible.bskorea.or.kr/bible/NKRV/"+CODE[b]+"."+c;a.target="_blank";a.rel="noopener";a.textContent=text;return a}
-const DEF=[["q","큐티"],["p","기도"],["h","헬스"],["d","독일어"]];
+const DEF=[["q","큐티"],["p","기도"],["h","헬스"],["d","독일어"],["r","독서"]];
 const habits=()=>Array.isArray(state.habits)?state.habits:DEF;
 function own(){if(!Array.isArray(state.habits))state.habits=DEF.map(x=>[...x]);return state.habits}
 function renderList(){const box=$("hlist");box.textContent="";
